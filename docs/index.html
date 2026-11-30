@@ -1354,7 +1354,7 @@ label.check input { width: 22px; height: 22px; accent-color: var(--ink); flex: n
               <p class="note">You're the host on this device. <button class="linkbtn" data-save-host>Save your host link</button> so you can manage it from another phone too.</p>
             </section>` : ""}
             <section class="stats" id="stats" aria-label="Summary"></section>
-            <section id="board" aria-labelledby="menu-h"><h2 class="section-h" id="menu-h">The menu</h2><div id="board-body" class="menu-grid"></div></section>
+            <section id="board" aria-labelledby="menu-h"><h2 class="section-h" id="menu-h">Volunteer roles</h2><div id="board-body" class="menu-grid"></div></section>
           </main>
           <aside class="side stack">
             <section class="card" id="you"></section>
@@ -1397,7 +1397,7 @@ label.check input { width: 22px; height: 22px; accent-color: var(--ink); flex: n
   function stillNeeded() {
     return state.summary.slots
       .filter((s) => s.needed - s.filled > 0)
-      .map((s) => s.category === "supplies" ? "plates & cups"
+      .map((s) => s.category === "supplies" ? "cleanup"
         : `${s.needed - s.filled} ${(s.needed - s.filled === 1 ? CATS[s.category].one : CATS[s.category].label).toLowerCase()}`);
   }
 
@@ -1423,7 +1423,7 @@ label.check input { width: 22px; height: 22px; accent-color: var(--ink); flex: n
       ${!p.is_past && gap ? `
         <div class="gap-banner" role="status">
           <span>${ico("⚠️")} ${gap.needs.length > 2 ? "A priority assignment is still missing some requested supports." : `No priority assignment marked ${esc(dietLabel(gap.needs).toLowerCase())} yet, and a volunteer requested it.`}
-            ${mainOpen ? "Can you bring one?" : state.is_admin ? "Open another main spot under Organizer tools." : "Ask the host to open another main spot."}</span>
+            ${mainOpen ? "Check the available roles." : state.is_admin ? "Open another packing spot under Organizer tools." : "Ask the host to open another packing spot."}</span>
           ${mainSuggestion >= 0 ? `<button class="btn small" data-suggest="${mainSuggestion}">View this role</button>` : ""}
         </div>` : ""}
       <div class="actions" style="margin-top:14px">
@@ -1436,9 +1436,9 @@ label.check input { width: 22px; height: 22px; accent-color: var(--ink); flex: n
   function paintStats() {
     const s = state.summary;
     $("#stats").innerHTML = `
-      <div class="stat"><b>${s.groups}</b><span>${s.groups === 1 ? "group" : "groups"} coming</span></div>
+      <div class="stat"><b>${s.households}</b><span>${s.households === 1 ? "group" : "groups"} coming</span></div>
       <div class="stat"><b>${s.people}</b><span>${s.people === 1 ? "person" : "people"} total</span></div>
-      <div class="stat"><b>${s.open_spots}</b><span>dish ${s.open_spots === 1 ? "spot" : "spots"} open</span></div>`;
+      <div class="stat"><b>${s.open_spots}</b><span>volunteer ${s.open_spots === 1 ? "spot" : "spots"} open</span></div>`;
   }
 
   function paintBoard() {
@@ -1495,7 +1495,7 @@ label.check input { width: 22px; height: 22px; accent-color: var(--ink); flex: n
           : `${plural(c.dishes, "dish", "dishes")} fit, including ${plural(c.mains, "main")}.`;
         return `<li><span class="dot ${c.status}" aria-hidden="true"></span><div>
           <b>${esc(what)}</b>
-          ${c.groups ? `<span class="muted small">· ${plural(c.groups, "group")} (${plural(c.people, "person", "people")})</span>` : ""}<br>
+          ${c.households ? `<span class="muted small">· ${plural(c.households, "group")} (${plural(c.people, "person", "people")})</span>` : ""}<br>
           <span class="small">${detail}</span>
         </div></li>`;
       }).join("")}</ul>`
@@ -1511,7 +1511,7 @@ label.check input { width: 22px; height: 22px; accent-color: var(--ink); flex: n
       <ul class="guests">${a.map((g) => `<li><span>${esc(g.name)}${g.is_host ? ` <span class="tag">Host</span>` : ""}${g.unit ? ` <span class="muted small">· ${esc(g.unit)}</span>` : ""}</span>
         <span class="row" style="gap:4px">${g.party_size ? `<span class="muted small">${plural(g.party_size, "person", "people")}</span>` : ""}
         ${state.is_admin && !g.is_host ? `<button class="x guest-x" title="Remove volunteer" aria-label="Remove ${esc(g.name)} from the volunteer roster" data-remove-guest="${g.id}">✕</button>` : ""}</span></li>`).join("")}</ul>
-      ${state.is_admin ? `<p class="note">Only you (the host) see apartment numbers and group sizes.</p>` : ""}`;
+      ${state.is_admin ? `<p class="note">Only the organizer sees volunteer groups and group sizes.</p>` : ""}`;
   }
 
   function paintHost() {
@@ -1541,7 +1541,7 @@ label.check input { width: 22px; height: 22px; accent-color: var(--ink); flex: n
       <button class="btn small" style="margin-top:10px" data-save-slots>Save spots</button>
       <h3>On the day</h3>
       <p class="small" style="margin:0 0 8px"><a href="${demoUrl(`/p/${esc(p.id)}/labels`)}" data-nav>Print assignment cards</a>: one card per signup with the volunteer and assignment details.</p>
-      <p class="note">You can remove any signup with ✕. <button class="linkbtn" data-save-host>Save your host link</button> (you need it to manage this shift board from another phone).</p>
+      <p class="note">You can remove any signup with ✕. <button class="linkbtn" data-save-host>Save your host link</button> (this demo link works in this browser).</p>
       <h3>Done with it?</h3>
       <button class="btn small danger" data-delete-potluck>Delete this shift board</button>
       <p class="note">Removes the page, the volunteer roster and every signup for good.</p>`;
@@ -1642,7 +1642,7 @@ label.check input { width: 22px; height: 22px; accent-color: var(--ink); flex: n
             <button class="btn small primary" data-save-me>Save my link</button>
             <button class="btn small" data-add-another>Claim another spot</button>
           </div>
-          <p class="note">Text yourself your link to change your signup later from any phone.</p>
+          <p class="note">Use your personal link to return to your signup in this browser.</p>
         </div>
         <p class="note">On the volunteer roster as ${esc(me.name)}. <button class="linkbtn" data-edit-me>Change my info</button> · <button class="linkbtn" data-leave>Can't make it?</button></p>`;
       updateYouLive();
